@@ -1,0 +1,60 @@
+﻿
+@page "/"
+@using EventEase.Models
+@using EventEase.Pages
+
+<section class="home-hero">
+    <div>
+        <p class="home-eyebrow">Curated Events</p>
+        <h1>Plan your next standout experience</h1>
+        <p class="home-subtitle">Discover premium conferences, expos, and networking sessions tailored for modern teams.</p>
+    </div>
+    <div class="home-stats" aria-label="Event overview">
+        <div>
+            <span class="home-stat-value">@_events.Count</span>
+            <span class="home-stat-label">Upcoming Events</span>
+        </div>
+        <div>
+            <span class="home-stat-value">@_events.Select(e => e.Location).Distinct().Count()</span>
+            <span class="home-stat-label">Cities</span>
+        </div>
+        <div>
+            <span class="home-stat-value">@_nextEventInDays</span>
+            <span class="home-stat-label">Days to Next Event</span>
+        </div>
+    </div>
+</section>
+
+<section class="events-feed">
+    <div class="events-feed-header">
+        <h2 class="mb-0">Upcoming Events</h2>
+        <p class="text-muted mb-0">Seats fill quickly. Review details and register early.</p>
+    </div>
+
+    <Virtualize Items="_events" Context="evt" ItemSize="190" OverscanCount="3">
+        <EventCard Event="evt" />
+    </Virtualize>
+</section>
+
+@code {
+    // Initialized once in OnInitialized so the list reference is stable across re-renders.
+    private List<EventModel> _events = new();
+    private string _nextEventInDays = "--";
+
+    protected override void OnInitialized()
+    {
+        _events = new List<EventModel>
+        {
+            new EventModel { Id = 1, Name = "Corporate Leadership Summit", Date = DateTime.Now.AddDays(10), Location = "New York" },
+            new EventModel { Id = 2, Name = "Wedding Expo 2026", Date = DateTime.Now.AddDays(30), Location = "Charleston" },
+            new EventModel { Id = 3, Name = "Tech Networking Night", Date = DateTime.Now.AddDays(20), Location = "Atlanta" }
+        };
+
+        var nearestDate = _events.MinBy(e => e.Date)?.Date;
+        if (nearestDate is DateTime date)
+        {
+            var daysUntil = Math.Max(0, (date.Date - DateTime.Now.Date).Days);
+            _nextEventInDays = daysUntil.ToString();
+        }
+    }
+}

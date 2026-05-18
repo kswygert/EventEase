@@ -1,0 +1,55 @@
+
+@using EventEase.Models
+
+@if (Event is null)
+{
+    <div class="alert alert-warning">Event data is unavailable.</div>
+}
+else if (!Event.IsValid)
+{
+    <div class="alert alert-warning">
+        <strong>Invalid event data:</strong>
+        <ul>
+            @if (Event.Id <= 0)         { <li>Event ID is missing or invalid.</li> }
+            @if (string.IsNullOrWhiteSpace(Event.Name))     { <li>Event name is required.</li> }
+            @if (Event.Date == default) { <li>Event date is missing.</li> }
+            @if (string.IsNullOrWhiteSpace(Event.Location)) { <li>Event location is required.</li> }
+        </ul>
+    </div>
+}
+else
+{
+    <div class="event-card">
+        <h3>@Event.Name</h3>
+        <p><strong>Date:</strong> @Event.Date.ToString("MMMM dd, yyyy")</p>
+        <p><strong>Location:</strong> @Event.Location</p>
+
+        <details class="event-edit-panel">
+            <summary>Quick Edit</summary>
+            <div class="event-edit-grid mt-2">
+                <div>
+                    <label class="form-label" for="@($"event-name-{Event.Id}")">Event Name</label>
+                    <InputText id="@($"event-name-{Event.Id}")" class="form-control" @bind-Value="Event.Name" />
+                </div>
+                <div>
+                    <label class="form-label" for="@($"event-date-{Event.Id}")">Date</label>
+                    <InputDate id="@($"event-date-{Event.Id}")" class="form-control" @bind-Value="Event.Date" />
+                </div>
+                <div>
+                    <label class="form-label" for="@($"event-location-{Event.Id}")">Location</label>
+                    <InputText id="@($"event-location-{Event.Id}")" class="form-control" @bind-Value="Event.Location" />
+                </div>
+            </div>
+        </details>
+
+        <NavLink class="btn btn-primary" href="@($"/events/{Event.Id}")">
+            View Details
+        </NavLink>
+    </div>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public EventModel? Event { get; set; }
+}

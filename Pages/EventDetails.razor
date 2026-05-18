@@ -1,0 +1,43 @@
+
+@page "/events/{Id:int}"
+@using EventEase.Models
+@inject NavigationManager Navigation
+
+<h2>Event Details</h2>
+
+@if (eventItem is not null)
+{
+    <p><strong>Name:</strong> @eventItem.Name</p>
+    <p><strong>Date:</strong> @eventItem.Date.ToShortDateString()</p>
+    <p><strong>Location:</strong> @eventItem.Location</p>
+
+    <NavLink class="btn btn-success" href="@($"/register/{eventItem.Id}")">
+        Register
+    </NavLink>
+}
+else
+{
+    <p>Event not found.</p>
+    <NavLink class="btn btn-secondary" href="/">Back to Events</NavLink>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private EventModel? eventItem;
+
+    // Simulated data store — replace with a service/API call in production
+    private static readonly List<EventModel> AllEvents = new()
+    {
+        new EventModel { Id = 1, Name = "Corporate Leadership Summit", Date = DateTime.Now.AddDays(10), Location = "New York" },
+        new EventModel { Id = 2, Name = "Wedding Expo 2026", Date = DateTime.Now.AddDays(30), Location = "Charleston" },
+        new EventModel { Id = 3, Name = "Tech Networking Night", Date = DateTime.Now.AddDays(20), Location = "Atlanta" }
+    };
+
+    protected override void OnParametersSet()
+    {
+        // Reject non-positive IDs before searching — e.g. /events/0 or /events/-1
+        eventItem = Id > 0 ? AllEvents.FirstOrDefault(e => e.Id == Id) : null;
+    }
+}

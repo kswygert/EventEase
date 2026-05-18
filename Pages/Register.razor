@@ -1,0 +1,100 @@
+
+@page "/register/{Id:int}"
+@using EventEase.Models
+@using EventEase.Services
+@inject UserSessionService Session
+@inject NavigationManager Navigation
+
+<section class="register-header mb-4">
+    <p class="register-eyebrow">Registration</p>
+    <h2 class="mb-2">Event Registration</h2>
+    <p class="text-muted mb-0">Complete your details to secure your seat.</p>
+</section>
+
+@if (_submitted)
+{
+    <div class="register-state alert alert-success">
+        <h5 class="alert-heading">Registration confirmed</h5>
+        <p class="mb-2">Welcome, @Session.CurrentUser!.FullName. You are now registered for <strong>@_eventName</strong>.</p>
+    </div>
+    <NavLink class="btn btn-secondary" href="/attendance">View My Attendance</NavLink>
+}
+else if (!_eventExists)
+{
+    <div class="register-state alert alert-warning">
+        <h5 class="alert-heading">Event not found</h5>
+        <p class="mb-2">The selected event could not be found. Please choose another event from the events page.</p>
+    </div>
+    <NavLink class="btn btn-secondary" href="/">Browse Events</NavLink>
+}
+else if (Session.IsRegisteredFor(Id))
+{
+    <div class="register-state alert alert-info">
+        <h5 class="alert-heading">Already registered</h5>
+        <p class="mb-2">You are already registered for <strong>@_eventName</strong>.</p>
+    </div>
+    <NavLink class="btn btn-secondary" href="/attendance">View My Attendance</NavLink>
+}
+else
+{
+    <section class="register-event-summary mb-3">
+        <p class="mb-1 text-muted">Completing registration for</p>
+        <h4 class="mb-0">@_eventName</h4>
+    </section>
+
+    <EditForm Model="_model" OnValidSubmit="HandleValidSubmit" class="register-form mt-3">
+        <DataAnnotationsValidator />
+
+        <div class="register-form-card">
+            <div class="mb-3">
+                <label for="fullName" class="form-label">Full Name</label>
+                <InputText id="fullName" class="form-control" @bind-Value="_model.FullName" placeholder="Jane Smith" />
+                <ValidationMessage For="() => _model.FullName" class="text-danger small" />
+            </div>
+
+            <div class="mb-2">
+                <label for="email" class="form-label">Email Address</label>
+                <InputText id="email" type="email" class="form-control" @bind-Value="_model.Email" placeholder="jane@example.com" />
+                <ValidationMessage For="() => _model.Email" class="text-danger small" />
+            </div>
+        </div>
+
+        <div class="register-actions mt-3">
+            <button type="submit" class="btn btn-primary">Confirm Registration</button>
+            <NavLink class="btn btn-link" href="/">Cancel</NavLink>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private readonly RegistrationModel _model = new();
+    private bool _submitted;
+    private bool _eventExists;
+    private string _eventName = string.Empty;
+
+    // Simulated data store — mirrors EventDetails.razor
+    private static readonly List<EventModel> AllEvents = new()
+    {
+        new EventModel { Id = 1, Name = "Corporate Leadership Summit", Date = DateTime.Now.AddDays(10), Location = "New York" },
+        new EventModel { Id = 2, Name = "Wedding Expo 2026", Date = DateTime.Now.AddDays(30), Location = "Charleston" },
+        new EventModel { Id = 3, Name = "Tech Networking Night", Date = DateTime.Now.AddDays(20), Location = "Atlanta" }
+    };
+
+    protected override void OnParametersSet()
+    {
+        _model.EventId = Id;
+        var selectedEvent = AllEvents.FirstOrDefault(e => e.Id == Id);
+        _eventExists = selectedEvent is not null;
+        _eventName = selectedEvent?.Name ?? $"Event #{Id}";
+        _submitted = false;
+    }
+
+    private void HandleValidSubmit()
+    {
+        Session.Register(_model);
+        _submitted = true;
+    }
+}
